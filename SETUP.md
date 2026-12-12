@@ -1,164 +1,167 @@
-# 安装与配置
+# Setup
 
-> Astra 3DGS 是一个原型，不是开箱即用的消费级应用。  
-> 当前需要 PICO Space Pro + Mac + 自己的 `.spz` 场景。
+> Astra 3DGS is a prototype, not a consumer-ready app.
+> It currently requires PICO Space Pro + macOS + your own `.spz` scenes.
 
-## 需要什么
+## Requirements
 
 ```text
 PICO Space Pro
-Mac（Apple Silicon 或 Intel）
-Mac 与头显在同一 Wi-Fi
-头显开启开发者模式 / 无线调试
-Mac 安装 Android platform-tools（adb）
-一个或多个 .spz 场景文件
+macOS (Apple Silicon or Intel)
+Mac and headset on the same Wi-Fi
+Developer mode / wireless debugging enabled on the headset
+Android platform-tools (adb) on the Mac
+One or more .spz scene files
 ```
 
-不支持：
+Not supported:
 
 ```text
 Windows
-手机推送
-没有 Mac 的纯头显使用
+Mobile pusher
+Headset-only usage without a Mac
 ```
 
-## 1. 安装头显 APK
+## 1. Install the headset APK
 
-Mac 上：
+On macOS:
 
 ```bash
 adb devices
 adb install -r dist/Astra-3DGS-Pico-Space-Pro-1.0.apk
 ```
 
-装完后在头显应用库里打开 **Astra 3DGS**。
+Open **Astra 3DGS** from the headset app library.
 
-注意：不要用 `adb shell am start` 启动，PICO 的 VrGuardian 会拦截，必须从应用库点开。
+Do not start it with `adb shell am start`; PICO VrGuardian blocks shell-launched
+VR activities.
 
-## 2. 开启无线调试
+## 2. Enable wireless debugging
 
-头显：
+On the headset:
 
 ```text
-设置 → 开发者 → 无线调试 / USB 调试
+Settings → Developer → Wireless debugging / USB debugging
 ```
 
-第一次建议先用 USB 连 Mac，执行：
+For the first connection, use USB:
 
 ```bash
 adb devices
 adb tcpip 5555
-adb connect <头显IP>:5555
+adb connect <headset-ip>:5555
 adb devices
 ```
 
-头显 IP 可以在 Wi-Fi 设置里看，常见是 `192.168.x.x`。
+The headset IP is shown in Wi-Fi settings, usually `192.168.x.x`.
 
-## 3. 准备场景目录
+## 3. Prepare the scene folder
 
-Mac 用户目录下创建：
+On macOS:
 
 ```bash
 mkdir -p ~/PicoMemoryScenes
 ```
 
-把 `.spz` 文件放进去。
+Put `.spz` files there.
 
-当前仓库不附带场景文件，因为高斯场景通常来自你自己的拍摄/重建，且可能有版权。
+No scenes are included in this repository; Gaussian scenes usually come from
+your own capture/reconstruction and may have copyright restrictions.
 
-## 4. 打开 Mac 端
+## 4. Open the macOS app
 
-下载 Release 里的：
+Download:
 
 ```text
 Astra-3DGS-Mac-Pusher-1.0.zip
 ```
 
-解压后打开 `Astra 3DGS Pusher.app`。
+Unzip and open `Astra 3DGS Pusher.app`.
 
-预编译包是 **Apple Silicon**；Intel Mac 请用源码自行编译。
+The prebuilt app is **Apple Silicon**. Intel Mac users can build from source.
 
-首次打开如果被 macOS 拦截：
+If macOS blocks the first launch:
 
 ```text
-右键 → 打开
+Right-click → Open
 ```
 
-或：
+or:
 
 ```bash
 xattr -dr com.apple.quarantine "/path/to/Astra 3DGS Pusher.app"
 ```
 
-这是未公证的本地构建，只做了 ad-hoc 签名。想自己编译，源码在 `companion/mac/main.swift`。
+The app is ad-hoc signed, not notarized.
 
-打开后：
-
-```text
-头显地址：填 adb devices 里的无线地址，例如 192.168.1.23:5555
-场景目录：默认 ~/PicoMemoryScenes
-```
-
-点“立即推送”或直接打开应用，它会：
+In the app:
 
 ```text
-连接头显
-推送 ~/PicoMemoryScenes 里的 .spz
-打开头显里的 Astra 3DGS
+Headset address: the ADB address from adb devices, e.g. 192.168.1.23:5555
+Scene folder: defaults to ~/PicoMemoryScenes
 ```
 
-## 5. 头显里使用
+Click **Push now**, or just open the app. It will:
 
 ```text
-低头 → 打开控制面板
-面板 → 选择场景 / 刷新 / 缩放 / 关闭
-单手捏合 → 拖动
+Connect to the headset
+Push .spz files from ~/PicoMemoryScenes
+Open Astra 3DGS on the headset
 ```
 
-## 常见问题
-
-### 头显里没有内容
+## 5. Use it in the headset
 
 ```text
-1. 确认 ~/PicoMemoryScenes 里有 .spz
-2. 确认 Mac 端已推送
-3. 面板点“刷新”
+Look down → open the control panel
+Panel → select scene / refresh / scale / close
+One-hand pinch → drag
 ```
 
-### Mac 连不上头显
+## Troubleshooting
+
+### Nothing appears in the headset
+
+```text
+1. Check that ~/PicoMemoryScenes contains .spz files
+2. Check that the Mac app pushed successfully
+3. Tap Refresh in the headset panel
+```
+
+### Mac cannot connect
 
 ```bash
 adb devices
-adb connect <头显IP>:5555
+adb connect <headset-ip>:5555
 ```
 
-无线调试在头显重启后可能关闭，需要重新开。
+Wireless debugging may turn off after a headset reboot.
 
-### 应用点开黑屏/被拦截
+### App opens to a blank scene / is blocked
 
-从应用库打开，不要用 ADB 命令启动。  
-PICO 会拦截 shell 启动的非 MR VR Activity。
+Open it from the headset app library, not from ADB.
 
-### 没有 Mac 怎么办
+PICO blocks shell-launched non-MR VR activities.
 
-当前版本不支持。  
-后续可以做的方向：
+### No Mac?
+
+This version does not support headset-only usage.
+Possible future work:
 
 ```text
-内置演示场景
-Windows / 手机推送端
-头显内文件导入
+Bundle a demo scene
+Windows / mobile pusher
+In-headset file import
 ```
 
-## 给发布者的提醒
+## For publishers
 
-如果要在 GitHub 发布，Release 里至少要有：
+A release should include:
 
 ```text
 APK
-Mac 端可执行文件或明确的编译说明
+macOS pusher app or build instructions
 SETUP.md
-示例场景的来源说明
+Scene licensing notes
 ```
 
-只发 APK，普通用户无法完成配置。
+An APK alone is not enough for a normal user to configure this.

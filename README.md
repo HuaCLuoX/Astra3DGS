@@ -1,166 +1,136 @@
 # Astra 3DGS — PICO Space Pro 1.0
 
-PICO Space Pro 上的原生空间高斯泼溅（3D Gaussian Splatting）场景浏览器，配套 Mac 端无线推送工具。
+A native PICO Space Pro viewer for local 3D Gaussian Splatting (`.spz`) scenes,
+with a macOS companion app that pushes scenes over Wi-Fi ADB.
 
-> 独立原型项目，与 PICO 官方无关联。PICO 是 PICO 的商标。
+> Independent prototype. Not affiliated with or endorsed by PICO.
+> PICO is a trademark of its respective owner.
 
-## 版本
+[中文说明](README.zh-CN.md)
+
+## Download
+
+- [Astra 3DGS APK](https://github.com/HuaCLuoX/Astra3DGS/releases/download/v1.0/Astra-3DGS-Pico-Space-Pro-1.0.apk)
+- [macOS Pusher — Apple Silicon](https://github.com/HuaCLuoX/Astra3DGS/releases/download/v1.0/Astra-3DGS-Mac-Pusher-1.0.zip)
+
+## What it does
 
 ```text
-应用名：Astra 3DGS
-包名：com.huac.picomemory
-versionName：1.0
-versionCode：10
-APK：dist/Astra-3DGS-Pico-Space-Pro-1.0.apk
+Browse local .spz Gaussian splatting scenes on PICO Space Pro
+Select scenes from an in-headset panel
+Drag scenes with a one-hand pinch
+Scale with panel buttons
+Save and restore scene position
+Push scenes from macOS over Wi-Fi ADB
+Switch scenes from the Mac app
 ```
 
-## 安装
-
-完整配置步骤见 [SETUP.md](SETUP.md)。
-
-Release 提供：
+## Interaction
 
 ```text
-Astra-3DGS-Pico-Space-Pro-1.0.apk
-Astra-3DGS-Mac-Pusher-1.0.zip（Apple Silicon）
+Look down → open the control panel
+Panel → select scene / refresh / scale / close
+One-hand pinch → drag
+Pinch threshold: 0.92 start, 0.75 release
+Drag gain: 50x (0.1 m hand movement → 5 m scene movement)
+Scale: 0.8x / 1.75x
 ```
 
-当前需要 PICO Space Pro、Mac、Mac 推送端，以及自己的 `.spz` 场景。
-
-## 它能做什么
+## Architecture
 
 ```text
-在 PICO Space Pro 里浏览本地 .spz 高斯场景
-头显面板选择场景
-单手捏合拖动场景
-按钮放大 / 缩小
-保存并恢复场景位置
-Mac 端通过 Wi-Fi ADB 推送场景
-Mac 端点播放后头显自动切换场景
-```
-
-## 交互
-
-```text
-低头 → 打开控制面板
-面板 → 选择场景 / 刷新 / 缩放 / 关闭
-单手捏合 → 拖动
-捏合阈值：0.92 开始，0.75 释放
-拖动增益：50x（手 0.1 米 → 场景 5 米）
-缩放：0.8x / 1.75x
-```
-
-## 架构
-
-```text
-PICO 端
+PICO
   Kotlin + Jetpack Compose
   PICO Spatial SDK 6.3.4
   GaussianSplattingComponent
   HandTrackingProvider
-  AttachmentPanel 空间面板
+  AttachmentPanel
 
-Mac 端
+macOS
   SwiftUI
   Wi-Fi ADB
-  推送场景到 app 私有目录
-  写入 selected.txt
-  启动头显应用
+  Push scenes to the app-private directory
+  Write selected.txt
+  Launch the headset app
 ```
 
-场景目录：
+Scene directory:
 
 ```text
 /sdcard/Android/data/com.huac.picomemory/files/scenes/
 ```
 
-## 构建
+## Requirements
 
-环境：
+```text
+PICO Space Pro
+macOS
+Wi-Fi ADB
+Your own .spz scenes
+```
+
+## Setup
+
+See [SETUP.md](SETUP.md) for the full setup guide.
+
+```text
+1. Install the APK with adb
+2. Enable wireless debugging on the headset
+3. Open Astra 3DGS Pusher on macOS
+4. Set the headset ADB address
+5. Put .spz files in ~/PicoMemoryScenes
+6. Push and open the app from the headset library
+```
+
+## Build
 
 ```text
 JDK 21
 Android SDK 35
-Gradle 8.13（wrapper）
+Gradle 8.13 (wrapper)
 PICO Spatial SDK 6.3.4
 ```
 
-准备 `local.properties`：
+Create `local.properties`:
 
 ```properties
 sdk.dir=/path/to/Android/sdk
 ```
 
-发布构建需要自己的签名文件；仓库不包含 `jks` 或密码。
-
-构建：
+Release builds require your own signing key. The repository does not contain
+a `.jks` file or passwords.
 
 ```bash
 ./gradlew :app:assembleRelease
-```
-
-单元测试：
-
-```bash
 ./gradlew :app:testReleaseUnitTest
 ```
 
-## Mac 端
+## macOS companion
 
-源码在 `companion/mac/main.swift`。
+Source: `companion/mac/main.swift`
 
-使用前：
-
-```text
-Mac 和头显连同一 Wi-Fi
-头显开启无线调试
-Mac 安装 Android platform-tools
-```
-
-Mac 端打开后会自动：
+The companion app:
 
 ```text
-连接头显
-推送 ~/PicoMemoryScenes 里的 .spz
-打开头显应用
+Connects to the headset over ADB
+Pushes .spz files from ~/PicoMemoryScenes
+Opens Astra 3DGS on the headset
 ```
 
-首次使用请在 Mac 用户目录创建：
+## Known limitations
 
 ```text
-~/PicoMemoryScenes
+Requires the macOS companion for scene push
+No Windows or mobile pusher
+No in-headset system file import (PICO destroys the spatial container)
+No two-hand scaling
+No bundled demo scene
+Not published on the PICO Store
 ```
-
-## 已知限制
-
-```text
-需要 Mac 端推送场景
-没有 Windows / 手机推送端
-没有头显内系统文件导入（PICO 会销毁空间容器）
-没有双手缩放
-没有内置演示场景
-没有上架 PICO 商店
-```
-
-## 目录
-
-```text
-app/            PICO 端 Android 工程
-companion/mac/  Mac 端 SwiftUI 源码
-dist/           最终 APK
-```
-
-## 说明
-
-这是一个可运行的原型，不是商店发行版。  
-`app/picomemory-release.jks` 是签名文件，不要公开或上传到公开仓库。
 
 ## License
 
-Apache License 2.0. See `LICENSE` and `NOTICE`.
+Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
-PICO Spatial SDK and other third-party dependencies remain under their own licenses.
-
-## 致谢
-
-PICO Spatial SDK、Kotlin、Jetpack Compose、SwiftUI。
+PICO Spatial SDK and other third-party dependencies remain under their own
+licenses.
