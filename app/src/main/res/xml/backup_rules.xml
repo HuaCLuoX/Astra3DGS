@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <include domain="sharedpref" path="picomemory.xml" />
+    <include domain="external" path="scenes/" />
+    <include domain="file" path="scenes/" />
+</full-backup-content>
